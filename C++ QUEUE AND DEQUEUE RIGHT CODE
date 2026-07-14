@@ -1,0 +1,140 @@
+/* Fig. 4.2
+   Operating and maintaining a queue (C++ Version) */
+#include <iostream>
+
+/* self-referential structure */
+struct QueueNode {
+    char data;                 /* define data as a char */
+    QueueNode* nextPtr;        /* QueueNode pointer */
+}; /* end structure QueueNode */
+
+typedef QueueNode* QueueNodePtr;
+
+/* function prototypes */
+void printQueue( QueueNodePtr currentPtr );
+bool isEmpty( QueueNodePtr headPtr );
+char dequeue( QueueNodePtr &headPtr, QueueNodePtr &tailPtr );
+void enqueue( QueueNodePtr &headPtr, QueueNodePtr &tailPtr, char value );
+void instructions( void );
+
+/* function main begins program execution */
+int main( void )
+{
+    QueueNodePtr headPtr = nullptr; /* initialize headPtr */
+    QueueNodePtr tailPtr = nullptr; /* initialize tailPtr */
+    int choice;                     /* user's menu choice */
+    char item;                      /* char input by user */
+    
+    instructions(); /* display the menu */
+    std::cout << "? ";
+    std::cin >> choice;
+    
+    /* while user does not enter 3 */
+    while ( choice != 3 ) {
+        
+        switch( choice ) {
+            /* enqueue value */
+            case 1:
+                std::cout << "Enter a character: ";
+                std::cin >> item;
+                enqueue( headPtr, tailPtr, item );
+                printQueue( headPtr );
+                break;
+            /* dequeue value */
+            case 2:
+                /* if queue is not empty */
+                if ( !isEmpty( headPtr ) ) {
+                    item = dequeue( headPtr, tailPtr );
+                    std::cout << item << " has been dequeued.\n";
+                } /* end if */
+                printQueue( headPtr );
+                break;
+            default:
+                std::cout << "Invalid choice.\n\n";
+                instructions();
+                break;
+        } /* end switch */
+        
+        std::cout << "? ";
+        std::cin >> choice;
+    } /* end while */
+    
+    std::cout << "End of run.\n";
+    return 0; /* indicates successful termination */
+} /* end main */
+
+/* display program instructions to user */
+void instructions( void )
+{
+    std::cout << "Enter your choice:\n"
+              << "  1 to add an item to the queue\n"
+              << "  2 to remove an item from the queue\n"
+              << "  3 to end\n";
+} /* end function instructions */
+
+/* insert a node at queue tail */
+void enqueue( QueueNodePtr &headPtr, QueueNodePtr &tailPtr, char value )
+{
+    QueueNodePtr newPtr = new(std::nothrow) QueueNode; /* pointer to new node */
+    
+    if ( newPtr != nullptr ) { /* is space available */
+        newPtr->data = value;
+        newPtr->nextPtr = nullptr;
+        
+        /* if empty, insert node at head */
+        if ( isEmpty( headPtr ) ) {
+            headPtr = newPtr;
+        } /* end if */
+        else {
+            tailPtr->nextPtr = newPtr;
+        } /* end else */
+        
+        tailPtr = newPtr;
+    } /* end if */
+    else {
+        std::cout << value << " not inserted. No memory available.\n";
+    } /* end else */
+} /* end function enqueue */
+
+/* remove node from queue head */
+char dequeue( QueueNodePtr &headPtr, QueueNodePtr &tailPtr )
+{
+    char value = headPtr->data; /* node value */
+    QueueNodePtr tempPtr = headPtr; /* temporary node pointer */
+    
+    headPtr = headPtr->nextPtr;
+    
+    /* if queue is empty */
+    if ( headPtr == nullptr ) {
+        tailPtr = nullptr;
+    } /* end if */
+    
+    delete tempPtr;
+    return value;
+} /* end function dequeue */
+
+/* Return true if the list is empty, false otherwise */
+bool isEmpty( QueueNodePtr headPtr )
+{
+    return headPtr == nullptr;
+} /* end function isEmpty */
+
+/* Print the queue */
+void printQueue( QueueNodePtr currentPtr )
+{
+    /* if queue is empty */
+    if ( currentPtr == nullptr ) {
+        std::cout << "Queue is empty.\n\n";
+    } /* end if */
+    else {
+        std::cout << "The queue is:\n";
+        
+        /* while not end of queue */
+        while ( currentPtr != nullptr ) {
+            std::cout << currentPtr->data << " --> ";
+            currentPtr = currentPtr->nextPtr;
+        } /* end while */
+        
+        std::cout << "NULL\n\n";
+    } /* end else */
+} /* end function printQueue */
